@@ -3,15 +3,25 @@ from fastapi import FastAPI, Response, status, HTTPException
 from fastapi.params import Body
 from pydantic import BaseModel
 from random import randrange
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 #To see the documentation, type in 127.0.0.1:8000/docs which shows the documentation using Swagger UI or use /redoc instead of /docs.
 app = FastAPI()
-#In terminal use uvicorn main:app --reload
+#In terminal use uvicorn app.main:app --reload
 class Post(BaseModel):
     title: str
     content: str
     published: bool = True #Default value if not provided
-    rating: Optional[int] = None #Optional and if no rating is given, there will be no default value.    
+
+try:
+    conn = psycopg2.connect(host='localhost', database='fastapi', user='postgres', 
+                            password='password123', cursor_factory=RealDictCursor)
+    cursor = conn.cursor()
+    print("Database connection was successful!")
+except Exception as error:
+    print("Connecting to database failed.")
+    print("Error: ", error)
 
 my_posts =  [
     {"title": "title of post 1", "content": "content of post 1", "id": 1},
